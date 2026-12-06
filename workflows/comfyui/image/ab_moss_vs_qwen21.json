@@ -1,0 +1,108 @@
+{
+  "1": {
+    "inputs": { "unet_name": "qwen/qwen_image_2.1_int8_convrot.safetensors", "weight_dtype": "default" },
+    "class_type": "UNETLoader",
+    "_meta": { "title": "Qwen 2.1 Diffusion" }
+  },
+  "2": {
+    "inputs": { "clip_name": "qwen3vl_8b_int8_convrot.safetensors", "type": "qwen_image", "device": "default" },
+    "class_type": "CLIPLoader",
+    "_meta": { "title": "Qwen 2.1 Encoder" }
+  },
+  "3": {
+    "inputs": { "vae_name": "qwen_image_2.1_vae_bf16.safetensors" },
+    "class_type": "VAELoader",
+    "_meta": { "title": "Qwen 2.1 VAE" }
+  },
+  "4": {
+    "inputs": { "prompt": ["101", 0], "negative_prompt": "", "resolution": 512, "clip": ["2", 0] },
+    "class_type": "TextEncodeQwenImage21",
+    "_meta": { "title": "Qwen 2.1 Text" }
+  },
+  "5": {
+    "inputs": { "width": 384, "height": 256, "batch_size": 1 },
+    "class_type": "EmptyLatentImage",
+    "_meta": { "title": "Qwen 2.1 Canvas" }
+  },
+  "6": {
+    "inputs": {
+      "seed": 74465, "steps": 6, "cfg": 1, "sampler_name": "euler", "scheduler": "simple", "denoise": 1,
+      "model": ["102", 0], "positive": ["4", 0], "negative": ["4", 1], "latent_image": ["5", 0]
+    },
+    "class_type": "KSampler",
+    "_meta": { "title": "Qwen 2.1 Sampler" }
+  },
+  "7": {
+    "inputs": { "samples": ["6", 0], "vae": ["3", 0] },
+    "class_type": "VAEDecode",
+    "_meta": { "title": "Qwen Decode" }
+  },
+  "101": {
+    "inputs": { "value": "极简艺术展览海报，象牙白纸张纹理背景，一朵盛开的红色山茶花，画面中央清晰印着两个简体中文字“山茶”。" },
+    "class_type": "PrimitiveStringMultiline",
+    "_meta": { "title": "Shared Prompt" }
+  },
+  "102": {
+    "inputs": { "lora_name": "p_q_image_2.1_6_steps_v0.2_comfyui_bf16.safetensors", "strength_model": 1, "model": ["1", 0] },
+    "class_type": "LoraLoaderModelOnly",
+    "_meta": { "title": "Qwen 2.1 6-Step LoRA" }
+  },
+  "103": {
+    "inputs": { "direction": "right", "match_image_size": true, "spacing_width": 8, "spacing_color": "white", "image1": ["209", 0], "image2": ["7", 0] },
+    "class_type": "ImageStitch",
+    "_meta": { "title": "MOSS Left vs Qwen 2.1 Right" }
+  },
+  "104": {
+    "inputs": { "filename_prefix": "multimodality/ab-moss-qwen21", "images": ["103", 0] },
+    "class_type": "SaveImage",
+    "_meta": { "title": "Save Comparison" }
+  },
+  "201": {
+    "inputs": { "unet_name": "moss_image_sft_bf16.safetensors", "weight_dtype": "default" },
+    "class_type": "UNETLoader",
+    "_meta": { "title": "MOSS Diffusion" }
+  },
+  "202": {
+    "inputs": { "clip_name": "qwen3.5_9b_int8_convrot.safetensors", "type": "moss_image", "device": "cpu" },
+    "class_type": "CLIPLoader",
+    "_meta": { "title": "MOSS Encoder" }
+  },
+  "203": {
+    "inputs": { "vae_name": "flux2-vae.safetensors" },
+    "class_type": "VAELoader",
+    "_meta": { "title": "MOSS VAE" }
+  },
+  "204": {
+    "inputs": { "lora_name": "MOSS_8_step_lora_latest.safetensors", "strength_model": 0.7, "model": ["201", 0] },
+    "class_type": "LoraLoaderModelOnly",
+    "_meta": { "title": "MOSS 8-Step LoRA" }
+  },
+  "205": {
+    "inputs": { "text": ["101", 0], "clip": ["202", 0] },
+    "class_type": "CLIPTextEncode",
+    "_meta": { "title": "MOSS Prompt" }
+  },
+  "206": {
+    "inputs": { "conditioning": ["205", 0] },
+    "class_type": "ConditioningZeroOut",
+    "_meta": { "title": "Zero Negative" }
+  },
+  "207": {
+    "inputs": { "width": 384, "height": 256, "batch_size": 1 },
+    "class_type": "EmptyFlux2LatentImage",
+    "_meta": { "title": "MOSS Canvas" }
+  },
+  "208": {
+    "inputs": {
+      "seed": 74465, "steps": 8, "cfg": 1, "sampler_name": "euler", "scheduler": "simple", "denoise": 1,
+      "model": ["204", 0], "positive": ["205", 0], "negative": ["206", 0], "latent_image": ["207", 0]
+    },
+    "class_type": "KSampler",
+    "_meta": { "title": "MOSS Sampler" }
+  },
+  "209": {
+    "inputs": { "samples": ["208", 0], "vae": ["203", 0] },
+    "class_type": "VAEDecode",
+    "_meta": { "title": "MOSS Decode" }
+  }
+}

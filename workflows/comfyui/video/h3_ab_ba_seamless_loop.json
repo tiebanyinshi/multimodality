@@ -1,0 +1,82 @@
+{
+  "1": {
+    "class_type": "LoadImage",
+    "inputs": { "image": "loop_kf_a_anchor.png" },
+    "_meta": { "title": "Keyframe A (Start/End Anchor)" }
+  },
+  "2": {
+    "class_type": "LoadImage",
+    "inputs": { "image": "loop_kf_b_climax.png" },
+    "_meta": { "title": "Keyframe B (Midpoint Surge)" }
+  },
+  "3": {
+    "class_type": "LocalH3AVShifts",
+    "inputs": { "video_shift": 6.0, "audio_shift": 3.0 },
+    "_meta": { "title": "A/V Sampling Shifts" }
+  },
+  "4": {
+    "class_type": "LocalH3MetalVideo",
+    "inputs": {
+      "prompt": "How the reference images align with the target video — <Picture 1> aligns with 0.00 seconds and <Picture 2> aligns with the end.\n\nintegrated_multimodal_description: [Shot 1] Single continuous slow-motion architectural CGI shot matching <Picture 1>. Centered 50mm anamorphic camera glides smoothly forward by ten percent toward the obsidian sculpture standing inside a minimalist dark gallery. Cool indigo volumetric mist drifts across the reflective floor while symmetrical cyan laser beams sweep inward to converge behind the sculpture, landing cleanly on <Picture 2>. Crisp specular reflections, rock-solid temporal stability, clean frame without text or logos.\noverall_soundscape: Deep resonant hall sub-bass build, subtle glassy laser sweep hum, clean acoustic ambience.\nnon_diegetic_music: Minimal dark electronic half-time instrumental pulse, deep sub-bass drone, zero vocals, zero speech, zero lyrics.",
+      "preset": "LightX2V FL2VA 4-Step",
+      "width": 512,
+      "height": 288,
+      "frames": 124,
+      "seed": 884101,
+      "first_frame": ["1", 0],
+      "last_frame": ["2", 0],
+      "sampling": ["3", 0]
+    },
+    "_meta": { "title": "Segment 1: A -> B" }
+  },
+  "5": {
+    "class_type": "SaveVideo",
+    "inputs": {
+      "video": ["4", 0],
+      "filename_prefix": "multimodality/h3_loop/S1_AB",
+      "format": "auto",
+      "format.codec": "auto"
+    },
+    "_meta": { "title": "Save S1_AB" }
+  },
+  "6": {
+    "class_type": "LocalH3MetalVideo",
+    "inputs": {
+      "prompt": "How the reference images align with the target video — <Picture 1> aligns with 0.00 seconds and <Picture 2> aligns with the end.\n\nintegrated_multimodal_description: [Shot 1] Seamless slow-motion continuation starting from <Picture 1> and resolving smoothly back to <Picture 2>. Centered 50mm anamorphic camera glides gently back to its opening wide anchor while the cyan laser beams unfold outward into their calm symmetrical V formation and mist settles across the reflective obsidian floor. Clean frame without text or logos.\noverall_soundscape: Lingering sub-bass resonance decaying smoothly into the calm ambient floor of the opening.\nnon_diegetic_music: Minimal dark electronic instrumental pulse resolving cleanly for seamless looping, zero vocals, zero speech, zero lyrics.",
+      "preset": "LightX2V FL2VA 4-Step",
+      "width": 512,
+      "height": 288,
+      "frames": 124,
+      "seed": 884102,
+      "first_frame": ["2", 0],
+      "last_frame": ["1", 0],
+      "sampling": ["3", 0]
+    },
+    "_meta": { "title": "Segment 2: B -> A" }
+  },
+  "7": {
+    "class_type": "SaveVideo",
+    "inputs": {
+      "video": ["6", 0],
+      "filename_prefix": "multimodality/h3_loop/S2_BA",
+      "format": "auto",
+      "format.codec": "auto"
+    },
+    "_meta": { "title": "Save S2_BA" }
+  },
+  "8": {
+    "class_type": "LocalH3JoinShots",
+    "inputs": { "first": ["4", 0], "second": ["6", 0] },
+    "_meta": { "title": "Preview Join" }
+  },
+  "9": {
+    "class_type": "SaveVideo",
+    "inputs": {
+      "video": ["8", 0],
+      "filename_prefix": "multimodality/h3_loop/RawLoop_Preview",
+      "format": "auto",
+      "format.codec": "auto"
+    },
+    "_meta": { "title": "Save Raw Preview" }
+  }
+}

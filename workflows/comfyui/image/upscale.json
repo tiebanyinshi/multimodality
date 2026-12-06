@@ -1,0 +1,57 @@
+{
+  "5": {
+    "class_type": "LoadImage",
+    "inputs": { "image": "reference_input.png" },
+    "_meta": { "title": "Input" }
+  },
+  "6": {
+    "class_type": "GetImageSize",
+    "inputs": { "image": ["5", 0] },
+    "_meta": { "title": "Input dimensions" }
+  },
+  "7": {
+    "class_type": "ComfyMathExpression",
+    "inputs": {
+      "expression": "min(max(a,b),1536)",
+      "values.a": ["6", 0],
+      "values.b": ["6", 1]
+    },
+    "_meta": { "title": "Limit model input to 1536 px" }
+  },
+  "8": {
+    "class_type": "ImageScaleToMaxDimension",
+    "inputs": {
+      "image": ["5", 0],
+      "upscale_method": "lanczos",
+      "largest_size": ["7", 1]
+    },
+    "_meta": { "title": "Prepare illustration" }
+  },
+  "1": {
+    "class_type": "UpscaleModelLoader",
+    "inputs": { "model_name": "RealESRGAN_x4plus_anime_6B.pth" },
+    "_meta": { "title": "Upscale model" }
+  },
+  "2": {
+    "class_type": "ImageUpscaleWithModel",
+    "inputs": { "upscale_model": ["1", 0], "image": ["8", 0] },
+    "_meta": { "title": "RealESRGAN 4x" }
+  },
+  "4": {
+    "class_type": "ImageScaleToMaxDimension",
+    "inputs": {
+      "image": ["2", 0],
+      "upscale_method": "lanczos",
+      "largest_size": 3840
+    },
+    "_meta": { "title": "Target size" }
+  },
+  "9": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": ["4", 0],
+      "filename_prefix": "multimodality/upscale"
+    },
+    "_meta": { "title": "Output" }
+  }
+}

@@ -1,0 +1,50 @@
+--- a/__init__.py
++++ b/__init__.py
+@@ -20,6 +20,7 @@
+ import os
+ import time
+ from pathlib import Path
++from weakref import WeakValueDictionary
+ import asyncio
+ 
+ import folder_paths
+@@ -44,28 +45,35 @@
+-_MODEL_CACHE = {}
++# Allow ComfyUI memory manager to reclaim weights when graphs release references.
++_MODEL_CACHE = WeakValueDictionary()
+ 
+ 
+ def _cache_unet(name):
+     key = ("unet", name)
+-    if key not in _MODEL_CACHE:
+-        _MODEL_CACHE[key] = nodes.UNETLoader().load_unet(name, "default")[0]
+-    return _MODEL_CACHE[key].clone()
++    model = _MODEL_CACHE.get(key)
++    if model is None:
++        model = nodes.UNETLoader().load_unet(name, "default")[0]
++        _MODEL_CACHE[key] = model
++    return model.clone()
+ 
+ 
+ def _cache_clip(name):
+     key = ("clip", name)
+-    if key not in _MODEL_CACHE:
+-        _MODEL_CACHE[key] = nodes.CLIPLoader().load_clip(name, "qwen_image")[0]
+-    return _MODEL_CACHE[key]
++    clip = _MODEL_CACHE.get(key)
++    if clip is None:
++        clip = nodes.CLIPLoader().load_clip(name, "qwen_image")[0]
++        _MODEL_CACHE[key] = clip
++    return clip
+ 
+ 
+ def _cache_vae(name):
+     key = ("vae", name)
+-    if key not in _MODEL_CACHE:
+-        _MODEL_CACHE[key] = nodes.VAELoader().load_vae(name)[0]
+-    return _MODEL_CACHE[key]
++    vae = _MODEL_CACHE.get(key)
++    if vae is None:
++        vae = nodes.VAELoader().load_vae(name)[0]
++        _MODEL_CACHE[key] = vae
++    return vae

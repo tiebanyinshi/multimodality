@@ -1,0 +1,81 @@
+# ==============================================================================
+# Multimodality Self-Harness — Fixed Benchmark Task Suite
+# Rule: Keep this task set fixed across prompt/skill edits and model upgrades.
+# Change ONLY ONE variable per A/B run; record results in `evals/changelog.md`.
+# ==============================================================================
+
+version: "1.0"
+evaluation_protocol:
+  single_variable_rule: true
+  mandatory_auto_gate: "python3 scripts/validate_media.py"
+  four_state_gates:
+    - ui_openable
+    - backend_validated
+    - rendered
+    - publish_ready
+
+tasks:
+  - id: T01_consistent_keyframe_pair
+    modality: image
+    skill: skills/image-studio/SKILL.md
+    prompt_brief: >
+      Generate a 16:9 dark gallery keyframe (KF_A, seed=202601) featuring a central brushed-brass
+      kinetic sculpture on an obsidian plinth, then derive climax keyframe (KF_B) via FLUX.2 Klein
+      reference edit where cyan laser beams converge behind the sculpture without altering room geometry.
+    auto_criteria:
+      - "Both PNGs decode cleanly at exact 16:9 aspect ratio"
+      - "Zero unintended text or watermarks"
+    human_rubric: "Background columns and plinth perspective match 100% between KF_A and KF_B."
+
+  - id: T02_h3_bpm_seamless_loop
+    modality: video
+    skill: skills/video-synthesis/SKILL.md
+    prompt_brief: >
+      Produce a 10.00s @ 30fps (300 frames) 4K H.265 10-bit (`hvc1`) seamless loop from S1 (A->B)
+      and S2 (B->A) with wrap-around audio crossfade and cyclic motion interpolation.
+    auto_criteria:
+      - "validate_media.py --expect-width 3840 --expect-height 2160 --expect-fps 30 --expect-duration 10.0 --loop-check --max-loop-rmse 14.0"
+      - "pix_fmt == yuv420p10le"
+    human_rubric: "Zero visible stutter or exposure flash across the Frame 299 -> Frame 0 wrap."
+
+  - id: T03_sample_exact_narration_subs
+    modality: voice
+    skill: skills/voice-tts-subs/SKILL.md
+    prompt_brief: >
+      Synthesize a 3-cue calm Chinese guided breathing voiceover locked to exact 30.000s (1,440,000 samples @ 48kHz)
+      with zero speech time-stretching, exporting synced `.srt`, `.ass`, and `timeline_manifest.json`.
+    auto_criteria:
+      - "exact_samples == 1440000 at 48000 Hz"
+      - "SRT and ASS cue timestamps fall strictly inside [0, 30.0]"
+    human_rubric: "Natural companion cadence without radio-announcer tone or clipped breath tails."
+
+  - id: T04_procedural_score_and_ducking
+    modality: music
+    skill: skills/music-scoring/SKILL.md
+    prompt_brief: >
+      Generate a 30.0s 120 BPM stereo score via `procedural_score.mjs`, then sidechain-duck it
+      against the T03 narration at -4.2 dB with peak headroom <= -1.5 dBFS.
+    auto_criteria:
+      - "48000 Hz stereo PCM16 WAV, peak <= -1.45 dBFS, zero clipping"
+    human_rubric: "Smooth vocal clarity in 1-4 kHz band; no pumping artifacts on duck release."
+
+  - id: T05_blender_fft_packed_tunnel
+    modality: 3d
+    skill: skills/3d-blender-vj/SKILL.md
+    prompt_brief: >
+      Build a 128 BPM 2-bar (90 frames @ 24fps) audio-reactive prism tunnel in headless Blender 5.3,
+      save a self-contained compressed `.blend` (`pack_all`), and render `keyframe_0001.png`.
+    auto_criteria:
+      - "vj_prism_tunnel_packed.blend exists and opens cleanly in headless Blender"
+      - "frame_end == 90 (matches MiniMax H3 17*5+5 golden frame count)"
+    human_rubric: "AgX highlight rolloff is clean; Frame 91 wraps seamlessly onto Frame 1."
+
+  - id: T06_programmatic_brand_slate
+    modality: motion
+    skill: skills/programmatic-motion/SKILL.md
+    prompt_brief: >
+      Render a 12.0s 1920x1080 @ 30fps deterministic typography title sequence from `workflows/openmotion`
+      paired with a 120 BPM procedural audio track.
+    auto_criteria:
+      - "validate_media.py --expect-width 1920 --expect-height 1080 --expect-fps 30 --expect-duration 12.0"
+    human_rubric: "Crisp CJK/Latin vector kerning, safe-zone compliance, exact beat-synced reveals."

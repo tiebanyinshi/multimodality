@@ -1,0 +1,126 @@
+{
+  "61": {
+    "class_type": "KSamplerSelect",
+    "inputs": { "sampler_name": "euler" },
+    "_meta": { "title": "KSamplerSelect" }
+  },
+  "70": {
+    "class_type": "UNETLoader",
+    "inputs": {
+      "unet_name": "flux-2-klein-4b.safetensors",
+      "weight_dtype": "default"
+    },
+    "_meta": { "title": "UNETLoader" }
+  },
+  "71": {
+    "class_type": "CLIPLoader",
+    "inputs": {
+      "clip_name": "qwen_3_4b.safetensors",
+      "type": "flux2",
+      "device": "default"
+    },
+    "_meta": { "title": "CLIPLoader" }
+  },
+  "72": {
+    "class_type": "VAELoader",
+    "inputs": { "vae_name": "flux2-vae.safetensors" },
+    "_meta": { "title": "VAELoader" }
+  },
+  "66": {
+    "class_type": "EmptyFlux2LatentImage",
+    "inputs": { "width": ["99", 0], "height": ["99", 1], "batch_size": 1 },
+    "_meta": { "title": "EmptyFlux2LatentImage" }
+  },
+  "80": {
+    "class_type": "ImageScaleToTotalPixels",
+    "inputs": {
+      "upscale_method": "lanczos",
+      "megapixels": 0.59,
+      "resolution_steps": 16,
+      "image": ["151", 0]
+    },
+    "_meta": { "title": "ImageScaleToTotalPixels" }
+  },
+  "62": {
+    "class_type": "Flux2Scheduler",
+    "inputs": { "steps": 4, "width": ["99", 0], "height": ["99", 1] },
+    "_meta": { "title": "Flux2Scheduler" }
+  },
+  "74": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "Repaint the supplied photograph as cinematic semi-realistic key art. Keep every subject in the exact same position with identical facial structure, clothing and room architecture. Shift lighting to warm amber rim light with deep violet shadows.",
+      "clip": ["71", 0]
+    },
+    "_meta": { "title": "Prompt" }
+  },
+  "82": {
+    "class_type": "ConditioningZeroOut",
+    "inputs": { "conditioning": ["74", 0] },
+    "_meta": { "title": "ConditioningZeroOut" }
+  },
+  "121": {
+    "class_type": "ReferenceLatent",
+    "inputs": { "latent": ["122", 0], "conditioning": ["82", 0] },
+    "_meta": { "title": "ReferenceLatent" }
+  },
+  "99": {
+    "class_type": "GetImageSize",
+    "inputs": { "image": ["80", 0] },
+    "_meta": { "title": "GetImageSize" }
+  },
+  "123": {
+    "class_type": "ReferenceLatent",
+    "inputs": { "latent": ["122", 0], "conditioning": ["74", 0] },
+    "_meta": { "title": "ReferenceLatent" }
+  },
+  "122": {
+    "class_type": "VAEEncode",
+    "inputs": { "pixels": ["80", 0], "vae": ["72", 0] },
+    "_meta": { "title": "VAEEncode" }
+  },
+  "64": {
+    "class_type": "SamplerCustomAdvanced",
+    "inputs": {
+      "noise": ["73", 0],
+      "guider": ["63", 0],
+      "sampler": ["61", 0],
+      "sigmas": ["62", 0],
+      "latent_image": ["66", 0]
+    },
+    "_meta": { "title": "SamplerCustomAdvanced" }
+  },
+  "65": {
+    "class_type": "VAEDecode",
+    "inputs": { "samples": ["64", 0], "vae": ["72", 0] },
+    "_meta": { "title": "VAEDecode" }
+  },
+  "73": {
+    "class_type": "RandomNoise",
+    "inputs": { "noise_seed": 42 },
+    "_meta": { "title": "Seed" }
+  },
+  "63": {
+    "class_type": "CFGGuider",
+    "inputs": {
+      "cfg": 1,
+      "model": ["70", 0],
+      "positive": ["123", 0],
+      "negative": ["121", 0]
+    },
+    "_meta": { "title": "CFGGuider" }
+  },
+  "151": {
+    "class_type": "LoadImage",
+    "inputs": { "image": "reference_input.png" },
+    "_meta": { "title": "Input" }
+  },
+  "150": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": ["65", 0],
+      "filename_prefix": "multimodality/edit"
+    },
+    "_meta": { "title": "Output" }
+  }
+}

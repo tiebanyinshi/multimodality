@@ -1,0 +1,30 @@
+{
+  "1": {
+    "class_type": "LoadImage",
+    "inputs": { "image": "patrol_opening_anchor.png" },
+    "_meta": { "title": "Opening Anchor Frame" }
+  },
+  "2": {
+    "class_type": "LocalH3Storyboard",
+    "inputs": {
+      "shots": "Steady third-person over-the-shoulder tracking shot walking forward along a warm sunlit timber corridor with soft floor reflections. Calm indoor room tone and soft footsteps.\n\nCamera gently pans slightly right at the corner alcove as warm afternoon light filters through wooden lattice screens. Soft footsteps and quiet ambient air.",
+      "continuity": "tail_frame_chain",
+      "width": 512,
+      "height": 288,
+      "frames_per_shot": 90,
+      "seed": 42,
+      "reference_1": ["1", 0]
+    },
+    "_meta": { "title": "Tail-Chained Multi-Shot Generator" }
+  },
+  "3": {
+    "class_type": "SaveVideo",
+    "inputs": {
+      "video": ["2", 0],
+      "filename_prefix": "multimodality/h3_storyboard/chained_sequence",
+      "format": "auto",
+      "format.codec": "auto"
+    },
+    "_meta": { "title": "Save Chained Sequence" }
+  }
+}

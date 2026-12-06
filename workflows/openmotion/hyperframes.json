@@ -1,0 +1,8 @@
+{
+  "name": "minimal-brand-motion-template",
+  "entry": "index.html",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "duration": 12.0
+}

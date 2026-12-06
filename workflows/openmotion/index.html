@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>Programmatic Motion Template</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --fg: #f4f6fa;
+      --accent: #38bdf8;
+      --muted: #8a94a6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1920px; height: 1080px; overflow: hidden;
+      background: radial-gradient(circle at 50% 42%, #162032 0%, var(--bg) 72%);
+      color: var(--fg);
+      font-family: system-ui, -apple-system, "PingFang SC", "Noto Sans SC", sans-serif;
+    }
+    .stage {
+      position: relative; width: 100%; height: 100%;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 108px 154px;
+    }
+    .grid-line {
+      position: absolute; background: rgba(244, 246, 250, 0.08);
+    }
+    .grid-h { width: 84%; height: 1px; top: 50%; transform: scaleX(0); }
+    .grid-v { width: 1px; height: 76%; left: 50%; transform: scaleY(0); }
+    .eyebrow {
+      font-size: 20px; letter-spacing: 0.36em; color: var(--accent);
+      text-transform: uppercase; opacity: 0; transform: translateY(18px);
+    }
+    .headline {
+      margin-top: 28px; font-size: 86px; font-weight: 600; letter-spacing: 0.06em;
+      opacity: 0; transform: translateY(28px);
+    }
+    .subline {
+      margin-top: 24px; font-size: 28px; color: var(--muted); letter-spacing: 0.12em;
+      opacity: 0;
+    }
+  </style>
+</head>
+<body>
+  <main class="stage">
+    <div class="grid-line grid-h" id="lineH"></div>
+    <div class="grid-line grid-v" id="lineV"></div>
+    <p class="eyebrow" id="eyebrow">DETERMINISTIC MOTION ENGINE</p>
+    <h1 class="headline" id="headline">光影与秩序的当代切片</h1>
+    <p class="subline" id="subline">1920×1080 · 30 FPS · Frame-Exact Timeline</p>
+  </main>
+  <script>
+    // Deterministic frame-driven progress API compatible with headless frame steppers
+    window.__setTimelineTime = function setTimelineTime(tSec) {
+      const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+      const easeOut = (x) => 1 - Math.pow(1 - x, 3);
+
+      const pGrid = easeOut(clamp(tSec / 1.5, 0, 1));
+      document.getElementById('lineH').style.transform = `scaleX(${pGrid})`;
+      document.getElementById('lineV').style.transform = `scaleY(${pGrid})`;
+
+      const pEye = easeOut(clamp((tSec - 0.8) / 1.0, 0, 1));
+      const eye = document.getElementById('eyebrow');
+      eye.style.opacity = pEye;
+      eye.style.transform = `translateY(${(1 - pEye) * 18}px)`;
+
+      const pHead = easeOut(clamp((tSec - 1.6) / 1.2, 0, 1));
+      const head = document.getElementById('headline');
+      head.style.opacity = pHead;
+      head.style.transform = `translateY(${(1 - pHead) * 28}px)`;
+
+      const pSub = easeOut(clamp((tSec - 2.6) / 1.0, 0, 1));
+      document.getElementById('subline').style.opacity = pSub;
+    };
+    window.__setTimelineTime(3.6);
+  </script>
+</body>
+</html>

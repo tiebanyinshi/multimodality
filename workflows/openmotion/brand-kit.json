@@ -1,0 +1,18 @@
+{
+  "brand_name": "STUDIO ARCHETYPE",
+  "palette": {
+    "background": "#0B0E14",
+    "surface": "#151A24",
+    "primary": "#F4F6FA",
+    "accent": "#38BDF8",
+    "muted": "#8A94A6"
+  },
+  "typography": {
+    "heading_font": "system-ui, -apple-system, 'PingFang SC', 'Noto Sans CJK SC', sans-serif",
+    "body_font": "system-ui, -apple-system, 'PingFang SC', 'Noto Sans CJK SC', sans-serif"
+  },
+  "safe_zone": {
+    "horizontal_pct": 0.08,
+    "vertical_pct": 0.10
+  }
+}

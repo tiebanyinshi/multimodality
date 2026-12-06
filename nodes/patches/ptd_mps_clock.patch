@@ -1,0 +1,62 @@
+--- a/ptd_inference/ptd_comfy/sampling.py
++++ b/ptd_inference/ptd_comfy/sampling.py
+@@ -110,7 +110,10 @@
+     Multiplication occurs in float64, matching Clock.latents. Do not call this
+     on the already scaled state passed to a bare sampling function.
+     """
+-    return _map(noise, lambda stream: (stream.to(torch.float64) * T_MAX).to(torch.float32))
++    def scale(stream):
++        source = stream.cpu() if stream.device.type == "mps" else stream
++        return (source.double() * T_MAX).float().to(stream.device)
++    return _map(noise, scale)
+ 
+ 
+ def denoised_to_velocity(state, denoised, time: float):
+@@ -136,15 +139,16 @@
+         raise ValueError("the last hop carries its Euler endpoint and is never re-noised")
+     _pair(state, velocity, lambda a, b: a)  # same stream structure and shapes
+     first = _streams(state)[0]
+-    t_a = torch.tensor(time, dtype=torch.float64, device=first.device)
+-    t_e = torch.tensor(next_time, dtype=torch.float64, device=first.device)
++    clock_device = "cpu" if first.device.type == "mps" else first.device
++    t_a = torch.tensor(time, dtype=torch.float64, device=clock_device)
++    t_e = torch.tensor(next_time, dtype=torch.float64, device=clock_device)
+     delta = (t_e - t_a).float()
+     keep, new = math.sqrt(max(1.0 - fraction, 0.0)), math.sqrt(min(fraction, 1.0))
+     result = []
+     for x, h, clock in zip(_streams(state), _streams(velocity), _clocks(state)):
+         x32, h32 = x.float(), h.float()
+         x_e = x32 + delta * h32
+-        x0 = clock.flow_to_x0(x32, h32, t_a)
++        x0 = clock.flow_to_x0(x32.to(clock_device), h32.to(clock_device), t_a).to(x.device)
+         sg = clock.sigma(t_e).to(torch.float32).clamp(min=1e-6)
+         fresh = torch.randn(x_e.shape, generator=generator, device=x_e.device, dtype=torch.float32)
+         if fraction >= 1.0:
+@@ -200,7 +204,10 @@
+         raise ValueError("PTD latents must have a nonempty batch dimension")
+     if any(part.shape[0] != first.shape[0] or part.device != first.device for part in _streams(state)):
+         raise ValueError("PTD latent streams must share a batch size and device")
+-    grid = ptd_sigmas(recipe, device=first.device)
++    # Apple Metal implements fp32 tensors; keep exact float64 knots on CPU for clock arithmetic.
++    metal = first.device.type == "mps"
++    grid = ptd_sigmas(recipe, device="cpu" if metal else first.device)
+     fraction = float(getattr(get_recipe(recipe), "renoise", 0.0))
+     generator = None
+     if fraction > 0.0 and extra_args.get("seed") is not None:
+@@ -210,6 +217,8 @@
+         sigma_batch = grid[hop].expand(first.shape[0])
++        if metal:
++            sigma_batch = sigma_batch.float().to(first.device)
+         with controller.activate(hop, time):
+             denoised = model(state, sigma_batch, **extra_args)
+         velocity = denoised_to_velocity(state, denoised, time)
+--- a/compact.py
++++ b/compact.py
+@@ -364,7 +364,10 @@
+     controller = patcher.get_ptd_controller(model)
+     if hasattr(controller, "sigmas"):
+         return controller.sigmas.float()
+-    return _sampling(patcher).ptd_sigmas(controller.recipe)
++    grid = _sampling(patcher).ptd_sigmas(controller.recipe)
++    from comfy.model_management import get_torch_device
++    return grid.float() if get_torch_device().type == "mps" else grid

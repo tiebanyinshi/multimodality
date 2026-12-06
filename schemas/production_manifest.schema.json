@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/tiebanyinshi/-multimodality/schemas/production_manifest.schema.json",
+  "title": "Multimodal Production Manifest",
+  "description": "Structured handoff contract between planner, generator, compositor, and QA agents.",
+  "type": "object",
+  "required": ["project_id", "spec", "qa_status", "stages"],
+  "properties": {
+    "project_id": { "type": "string", "pattern": "^[a-z0-9_-]+$" },
+    "title": { "type": "string" },
+    "created_at": { "type": "string", "format": "date-time" },
+    "license_tier": {
+      "type": "string",
+      "enum": ["apache-2.0-commercial", "community-restricted", "research-only"],
+      "description": "Strictest license among all models used in the pipeline."
+    },
+    "spec": {
+      "type": "object",
+      "required": ["width", "height", "fps", "target_duration_sec"],
+      "properties": {
+        "width": { "type": "integer", "minimum": 64 },
+        "height": { "type": "integer", "minimum": 64 },
+        "fps": { "type": "number", "minimum": 1 },
+        "bpm": { "type": "number", "minimum": 20, "maximum": 300 },
+        "target_duration_sec": { "type": "number", "minimum": 0.1 },
+        "seamless_loop": { "type": "boolean", "default": false },
+        "audio_sample_rate": { "type": "integer", "default": 48000 }
+      }
+    },
+    "qa_status": {
+      "type": "object",
+      "required": ["ui_openable", "backend_validated", "rendered", "publish_ready"],
+      "properties": {
+        "ui_openable": { "type": "boolean" },
+        "backend_validated": { "type": "boolean" },
+        "rendered": { "type": "boolean" },
+        "publish_ready": { "type": "boolean" },
+        "metrics": {
+          "type": "object",
+          "properties": {
+            "actual_duration_sec": { "type": "number" },
+            "duration_drift_sec": { "type": "number" },
+            "loop_seam_rmse": { "type": "number" },
+            "video_codec": { "type": "string" },
+            "pix_fmt": { "type": "string" },
+            "contact_sheet": { "type": "string" }
+          }
+        }
+      }
+    },
+    "stages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "modality", "tool", "state"],
+        "properties": {
+          "id": { "type": "string" },
+          "modality": {
+            "type": "string",
+            "enum": ["image", "video", "voice", "music", "3d", "motion", "mastering"]
+          },
+          "tool": { "type": "string" },
+          "seed": { "type": "integer" },
+          "prompt": { "type": "string" },
+          "inputs": { "type": "array", "items": { "type": "string" } },
+          "outputs": { "type": "array", "items": { "type": "string" } },
+          "state": {
+            "type": "string",
+            "enum": ["pending", "running", "completed", "failed"]
+          },
+          "notes": { "type": "string" }
+        }
+      }
+    }
+  }
+}
